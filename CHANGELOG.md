@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`RandomNumberPlusX` node** (menu `ZSimple-Nodes`) — 独立于 `RandomNumberPlus` 的种子发生器：用 ComfyUI 原生「生成后控制」控件，通过把 `seed` 的 `step` 声明为 10 实现「每次递增 10」（递减 −10、随机落在 10 的倍数）；输出比 `RandomNumberPlus` 多两个 —— `next_string_out`(STRING = `str(seed+1)`) 与 `next_number_out`(INT = `seed+1`)。`RandomNumberPlus` 本体保持原样，旧工作流不受影响。
+
 - **ZImageUpscalePlus v2**: sigma preset 选择（`alpha_3..alpha_10` + `bravo_8`） + tiled `upscale_model` 接通（需 `vae` 输入，VAE round-trip + tiled scale OOM retry） + partial denoise 末级精修（`force_full_denoise=False`） + Karras-EDM `noise_inverse` stage 间桥接。共享新 helper 模块 `_sigma_presets` / `_sample_common` / `_noise_inverse`。`ZImageTurboProgressive._stage_denoise` 改为调 `_sample_common._stage_sample_with_sigmas`（行为 1:1 等价保留）。Inputs 新增 `vae?` / `sigma_preset`（default `alpha_8`），末级精修走用户 `denoise`（default 0.6 partial denoise）。
 
 - **ZImageUpscalePlus v3**: 加 text conditioning hook（`positive?` / `negative?` 可选 CONDITIONING inputs，默认 `cfg=1.0` 下 guidance 被屏蔽但保留扩展位）+ `sampler_name` 透传到 `_stage_sample_with_sigmas`（helper 新增 `sampler_name: str = ""` kwarg，为 `DISCARD_PENULTIMATE_SIGMA_SAMPLERS` 优化预留 hook）。`ZImageTurboProgressive._stage_denoise` 同步加 `sampler_name` 参数透传。所有 caller 默认 `sampler_name=""`，v3 不引入任何行为变更。

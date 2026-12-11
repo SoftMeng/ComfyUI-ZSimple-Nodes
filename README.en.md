@@ -92,6 +92,52 @@ Generates random seeds. Each run gives you a fresh seed value in **both number a
 
 </details>
 
+### 🎬 RandomNumberPlus X (Menu: `ZSimple-Nodes`)
+
+Same seed generator as RandomNumberPlus, but with the **step set to 10** on ComfyUI's native control-after-generate: increment is **+10** per run, decrement is **−10**, and randomize lands on multiples of 10. It also gives you two extra outputs: the text form and the number form of the next seed.
+
+**Typical usage**: when batch-rendering and you want the seeds to march up by 10 (e.g. to leave tidy seed numbers for a series of shots), use this node.
+
+#### Key knobs
+
+| Knob | What it does |
+|---|---|
+| `seed` | The seed value. The native control-after-generate button next to it decides how the seed moves after each run |
+
+<details>
+<summary>📋 Full parameter & output reference (click to expand)</summary>
+
+**Inputs**
+
+| Name | Type | Default | Range | Description |
+|---|---|---|---|---|
+| `seed` | INT | 0 | 0 ~ 2⁶⁴-1 | Seed value; step=10, so control-after-generate increments / decrements / randomizes by 10 |
+
+**Control after generate**
+
+Uses ComfyUI's native control-after-generate widget (the small button next to the seed), with four modes: fixed / increment / decrement / randomize.
+
+- **Increment step = 10**: it is determined by `step=10` declared on the `seed` input, so increment is **+10** per run, decrement is **−10**, and randomize lands on multiples of 10.
+- ⚠️ The widget badge and the dropdown labels are hardcoded to `+1` / `-1` in the frontend and cannot be changed — **the tooltip on the seed input is the authoritative source for the actual step**.
+- ⚠️ The native step semantics round a **manually typed** seed to a multiple of 10. To reproduce an arbitrary historical seed, wire it externally (PrimitiveInt → the seed of the downstream node) instead of using this control.
+
+**Outputs**
+
+| Name | Type | Value |
+|---|---|---|
+| `int_out` | INT | `int(seed)` |
+| `string_out` | STRING | `str(seed)` |
+| `number_out` | INT | `seed` |
+| `next_int` | INT | `seed + 1` |
+| `next_string_out` | STRING | `str(seed + 1)` |
+| `next_number_out` | INT | `seed + 1` |
+
+> ⚠️ The three `next_*` outputs are **always `seed + 1`**; the control-after-generate only changes the `seed` value used by the next execution.
+
+**Search aliases**: `random` / `seed` / `rng` / `step10`
+
+</details>
+
 ---
 
 ### 🖼️ SaveImagePlus (Menu: `ZSimple-Nodes/image`)

@@ -1,5 +1,6 @@
 from .nodes.gemma_to_qwen_adapter_apply import GemmaToQwenAdapterApply
 from .nodes.random_number_plus import RandomNumberPlus
+from .nodes.random_number_plus_x import RandomNumberPlusX
 from .nodes.save_image_plus import SaveImagePlus
 from .nodes.save_text_plus import SaveTextPlus
 from .nodes.save_video_plus import SaveVideoPlus
@@ -14,6 +15,7 @@ from .nodes.z_advanced_progressive_sampler import ZAdvancedProgressiveSampler
 
 NODE_CLASS_MAPPINGS = {
     "RandomNumberPlus": RandomNumberPlus,
+    "RandomNumberPlusX": RandomNumberPlusX,
     "SaveImagePlus": SaveImagePlus,
     "SaveTextPlus": SaveTextPlus,
     "SaveVideoPlus": SaveVideoPlus,
@@ -30,6 +32,7 @@ NODE_CLASS_MAPPINGS = {
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "RandomNumberPlus": "Random Number Plus",
+    "RandomNumberPlusX": "Random Number Plus X",
     "SaveImagePlus": "Save Image Plus",
     "SaveTextPlus": "Save Text Plus",
     "SaveVideoPlus": "Save Video Plus",

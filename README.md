@@ -97,6 +97,52 @@ pip install -r requirements.txt
 
 </details>
 
+### 🎬 RandomNumberPlus X（菜单：`ZSimple-Nodes`）
+
+和 RandomNumberPlus 一样的种子发生器，但把 ComfyUI 原生「生成后控制」的**步长设成 10**：递增每次 **+10**、递减每次 **−10**、随机落在 10 的倍数上。同时多给两个输出：下一颗种子的文字版和数字版。
+
+**典型用法**：批量出图时希望种子按 10 递增（比如给一串镜头留出整齐的种子号），就用这个节点。
+
+#### 关键旋钮
+
+| 旋钮 | 它是干嘛的 |
+|---|---|
+| `seed` | 种子值；旁边那颗原生「生成后控制」小按钮决定这次跑完之后怎么走 |
+
+<details>
+<summary>📋 完整参数与输出参考（点击展开）</summary>
+
+**输入**
+
+| 名称 | 类型 | 默认 | 范围 | 说明 |
+|---|---|---|---|---|
+| `seed` | INT | 0 | 0 ~ 2⁶⁴-1 | 种子值；步长 step=10，生成后控制的递增/递减/随机都按 10 走 |
+
+**生成后控制**
+
+用 ComfyUI 原生的「生成后控制」控件（seed 旁那颗小按钮），四档：固定 / 递增 / 递减 / 随机。
+
+- **递增步长 = 10**：由 `seed` 输入规格里的 `step=10` 决定，所以递增是每次 **+10**、递减是每次 **−10**、随机落在 10 的倍数上。
+- ⚠️ 控件徽标与下拉里的文案固定显示 `+1` / `-1`（前端硬编码字符串，改不了），**实际步长以 seed 输入框的 tooltip 为准**。
+- ⚠️ 原生 step 语义会把**手动输入**的 seed 取整到 10 的倍数；要复现任意历史 seed，请用外部连线（PrimitiveInt → 下游节点的 seed）绕开这个控件。
+
+**输出**
+
+| 名称 | 类型 | 值 |
+|---|---|---|
+| `int_out` | INT | `int(seed)` |
+| `string_out` | STRING | `str(seed)` |
+| `number_out` | INT | `seed` |
+| `next_int` | INT | `seed + 1` |
+| `next_string_out` | STRING | `str(seed + 1)` |
+| `next_number_out` | INT | `seed + 1` |
+
+> ⚠️ `next_*` 三个输出**恒为 seed + 1**；「生成后控制」只改下一次执行时 `seed` 的取值。
+
+**搜索别名**：`random` / `seed` / `rng` / `step10`
+
+</details>
+
 ---
 
 ### 🖼️ SaveImagePlus（菜单：`ZSimple-Nodes/image`）

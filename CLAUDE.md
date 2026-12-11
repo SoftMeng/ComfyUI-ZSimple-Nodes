@@ -39,6 +39,7 @@ nodes/
   _save_common.py            # shared helpers (counter scan, metadata)
   _agent_common.py           # agent helpers (_scan_system_prompts / _resolve_system)
   random_number_plus.py      # RandomNumberPlus
+  random_number_plus_x.py   # RandomNumberPlusX
   save_image_plus.py         # SaveImagePlus
   save_text_plus.py          # SaveTextPlus
   save_video_plus.py         # SaveVideoPlus
@@ -51,6 +52,8 @@ tests/
   test_zimage_turbo_progressive.py
   test_ltx_video_turbo_progressive.py
   test_prompt_enhance_plus.py
+  test_random_number_plus.py
+  test_random_number_plus_x.py
 requirements.txt             # only pillow-jxl-plugin (commented)
 README.md                    # primary user-facing docs
 ```
@@ -64,6 +67,7 @@ Classic V1-style: 5 entries in `NODE_CLASS_MAPPINGS` + display names. Menu: `ZSi
 | Class | Menu Path | Purpose |
 |---|---|---|
 | `RandomNumberPlus` | `ZSimple-Nodes` | Seed generator; outputs `int_out` + `string_out` + `next_int` + `number_out`. |
+| `RandomNumberPlusX` | `ZSimple-Nodes` | Seed generator with native control-after-generate step 10 (increment +10 / decrement −10 / random on multiples of 10); outputs `int_out` + `string_out` + `number_out` + `next_int` + `next_string_out` + `next_number_out`. |
 | `SaveImagePlus` | `ZSimple-Nodes/image` | Save IMAGE to PNG/JPEG/WebP/JXL with per-format quality + metadata strategy + counter continuation. Outputs `images` / `paths` / `filename_first` / `workflow_json`. |
 | `SaveTextPlus` | `ZSimple-Nodes/text` | Save STRING to `.txt`/`.md`/`.json`/`.csv`; counter continuation (same as SaveImagePlus, via `_save_common.resume_counter`); outputs `path` / `byte_count` / `workflow_json`. |
 | `ZImageTurboProgressive` | `ZSimple-Nodes/sampling` | 3-stage progressive sampling for Z-Image Turbo. Hardcoded BRAVO/ALPHA sigma presets; `latent_scaling` size chain (fast/quality/none); `intensity` (V2 Adv formula); `creativity_mode` stage2 scramble; per-stage sampler. |
@@ -72,6 +76,12 @@ Classic V1-style: 5 entries in `NODE_CLASS_MAPPINGS` + display names. Menu: `ZSi
 | `ZAdvancedProgressiveSampler` | `ZSimple-Nodes/sampling` | Generic 3-stage progressive sampling driven by user-supplied σ schedules (`sigmas_pipe` multiline, 3 lines = 3 stages). 11 inputs (`latent_input` / `model` / `positive` / `sigmas_pipe` / `stage1_scale` (0.5) / `stage2_scale` (0.75) / `stage3_scale` (1.0) / `stage1_sampler` / `stage2_sampler` / `stage3_sampler` / `stage_handoff` (`off`/`legacy`) / `cfg` (1.0) / `seed`), 3 outputs (`latent` / `debug_stage1_latent` / `debug_stage2_latent`; debug outputs expose per-stage clean latent for VAE Decode + Save Image inspection).
 
 ### Node Specifics
+
+- **RandomNumberPlusX**:
+  - 生成后控制用 ComfyUI 原生控件（`control_after_generate=True`），步长由输入规格的 `step=10` 决定 → 递增 +10 / 递减 −10 / 随机落在 10 的倍数。
+  - 控件徽标文案固定 `+1`/`-1`（前端硬编码），实际步长看输入框 tooltip。
+  - 手动输入的 seed 会被原生 step 语义取整到 10 的倍数；复现任意历史 seed 走外部连线。
+  - `next_*` 三个输出恒为 `seed + 1`。
 
 - **SaveImagePlus**:
   - Counter scan runs at `execute()` start; scans target subdir for `<prefix>_*.<ext>`, takes max `_NNNNN + 1`, starts at `_00001` if empty. Each of png/jpeg/webp/jxl counts independently.
